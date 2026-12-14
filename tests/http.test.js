@@ -27,6 +27,14 @@ test('ошибки JSON, авторизации и заголовки безоп
   assert.equal((await fetch(`${url}/api/dashboard`)).status, 401);
 });
 
+test('CORS допускает свой origin и отклоняет посторонний', async () => {
+  const headers = origin => ({ Origin: origin, 'Access-Control-Request-Method': 'POST' });
+  const same = await fetch(`${url}/api/auth/login`, { method: 'OPTIONS', headers: headers(url) });
+  assert.equal(same.status, 204);
+  assert.equal(same.headers.get('access-control-allow-origin'), url);
+  assert.equal((await fetch(`${url}/api/auth/login`, { method: 'OPTIONS', headers: headers('https://attacker.example') })).status, 403);
+});
+
 test('ограничение попыток входа', async () => {
   let response;
   for (let i = 0; i < 21; i++) response = await fetch(`${url}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });

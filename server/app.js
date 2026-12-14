@@ -26,14 +26,15 @@ export function createApp({ pool, jwtSecret, corsOrigin, app = express() }) {
     });
     next();
   });
-  app.use(cors({
+  app.use((request, response, next) => cors({
     origin(origin, callback) {
-      if (!origin || origin === corsOrigin) return callback(null, true);
+      const host = request.get('host');
+      if (!origin || origin === corsOrigin || (host && (origin === `https://${host}` || origin === `http://${host}`))) return callback(null, true);
       return callback(new Error('CORS origin is not allowed'));
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
-  }));
+  })(request, response, next));
   app.use(express.json({ limit: '32kb' }));
 
   const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false,
