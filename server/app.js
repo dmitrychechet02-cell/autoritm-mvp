@@ -7,7 +7,7 @@ import { currentUser, login, makeToken, register, requireAuth } from './auth.js'
 import { withUserTransaction } from './db.js';
 import { ValidationError, validateCar, validateCredentials, validateExpense, validateTask } from './validation.js';
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 
 const carColumns = 'id, make, model, year, mileage, modification, region, created_at, updated_at';
 const taskColumns = 'id, car_id, title, due_mileage AS "dueMileage", due_date::text AS "dueDate", status, completed_at AS "completedAt", created_at AS "createdAt"';

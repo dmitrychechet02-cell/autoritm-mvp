@@ -11,6 +11,8 @@ after(() => new Promise(resolve => server.close(resolve)));
 test('health и ограниченный список статических файлов', async () => {
   assert.equal((await fetch(`${url}/api/health`)).status, 200);
   assert.equal((await fetch(`${url}/`)).status, 200);
+  assert.equal((await fetch(`${url}/app.js`)).status, 200);
+  assert.equal((await fetch(`${url}/styles.css`)).status, 200);
   for (const path of ['/server/app.js', '/package.json', '/db/init/001_schema.sql', '/.env']) {
     assert.equal((await fetch(`${url}${path}`)).status, 404, path);
   }
