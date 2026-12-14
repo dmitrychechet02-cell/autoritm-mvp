@@ -4,6 +4,8 @@
 
 Production-деплой backend ещё не подтверждён. Старый [Vercel-дизайн](https://autocare-ai-sooty.vercel.app/) относится к предыдущей статической версии и не является проверенным production-развёртыванием этого API. [Запуск GitHub Actions № 1](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/runs/49338391182) завершился успешно: PostgreSQL, интеграционные тесты и три сценария Playwright прошли для коммита `9a2eacc`.
 
+Проверка 14 декабря 2026 года: [CI для коммита `2235c75`](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/runs/49343925559) прошёл, включая PostgreSQL и три сценария Playwright. Production-сборка этого коммита подготовлена на Vercel без переключения основного домена; её `/api/health` вернул `200` и `{"status":"ok"}` при подключении к Supabase. Проверка не подтверждает работоспособность публичного адреса. У Supabase не было предупреждений security/performance/health на момент проверки.
+
 [![GitHub Actions — ветка production-ready](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/workflows/ci.yml/badge.svg?branch=codex%2Fproduction-ready)](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/runs/49338391182)
 
 - GitHub Actions запускает проверку синтаксиса, `npm audit`, Node-тесты и три браузерных сценария Playwright на отдельном PostgreSQL. Отсутствие базы в CI приводит к ошибке, а не к пропуску интеграционных тестов. При ошибке публикуется отчёт Playwright.
