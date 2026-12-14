@@ -30,3 +30,18 @@ test('ограничение попыток входа', async () => {
   for (let i = 0; i < 21; i++) response = await fetch(`${url}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
   assert.equal(response.status, 429);
 });
+
+test('за одним доверенным прокси лимиты клиентов разделены', async () => {
+  const proxied = createApp({ pool, jwtSecret: 'test-secret-that-is-long-enough-for-jwt', corsOrigin: 'http://localhost:3000' });
+  proxied.set('trust proxy', 1);
+  const proxyServer = proxied.listen(0);
+  const endpoint = `http://127.0.0.1:${proxyServer.address().port}/api/auth/login`;
+  try {
+    const request = ip => fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: '{}' });
+    for (let i = 0; i < 20; i++) assert.equal((await request('198.51.100.1')).status, 400);
+    assert.equal((await request('198.51.100.1')).status, 429);
+    assert.equal((await request('198.51.100.2')).status, 400);
+  } finally {
+    await new Promise(resolve => proxyServer.close(resolve));
+  }
+});
