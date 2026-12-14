@@ -5,6 +5,9 @@ const password = 'safe-test-password';
 async function register(page) {
   const email = `e2e-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
   await page.goto('/');
+  await expect(page.locator('#control')).toBeHidden();
+  await expect(page.locator('#workspace')).toBeHidden();
+  await expect(page.locator('#logout')).toBeHidden();
   await page.locator('#auth-email').fill(email);
   await page.locator('#auth-password').fill(password);
   await page.getByRole('button', { name: 'Создать аккаунт' }).click();
@@ -21,6 +24,7 @@ test('регистрация, сохранение автомобиля, вых�
   await page.getByRole('button', { name: 'Сохранить автомобиль' }).click();
   await expect(page.locator('#vehicle-summary')).toContainText('Lada Vesta');
   await page.getByRole('button', { name: 'Выйти' }).click();
+  await expect(page.locator('#control')).toBeHidden();
   await page.locator('#auth-email').fill(email);
   await page.locator('#auth-password').fill(password);
   await page.getByRole('button', { name: 'Войти', exact: true }).click();
