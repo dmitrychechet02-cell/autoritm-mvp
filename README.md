@@ -2,7 +2,9 @@
 
 ## Production Ready: состояние проверки
 
-Контур качества находится в подготовке: production-деплой backend и зелёный запуск GitHub Actions ещё не подтверждены. Старый [Vercel-дизайн](https://autocare-ai-sooty.vercel.app/) относится к предыдущей статической версии и не является проверенным production-развёртыванием этого API.
+Production-деплой backend ещё не подтверждён. Старый [Vercel-дизайн](https://autocare-ai-sooty.vercel.app/) относится к предыдущей статической версии и не является проверенным production-развёртыванием этого API. [Запуск GitHub Actions № 1](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/runs/49338391182) завершился успешно: PostgreSQL, интеграционные тесты и три сценария Playwright прошли для коммита `9a2eacc`.
+
+[![GitHub Actions — ветка production-ready](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/workflows/ci.yml/badge.svg?branch=codex%2Fproduction-ready)](https://github.com/dmitrychechet02-cell/autoritm-mvp/actions/runs/49338391182)
 
 - GitHub Actions запускает проверку синтаксиса, `npm audit`, Node-тесты и три браузерных сценария Playwright на отдельном PostgreSQL. Отсутствие базы в CI приводит к ошибке, а не к пропуску интеграционных тестов. При ошибке публикуется отчёт Playwright.
 - Локально без БД: `npm ci`, `npm run check`, `npm test`, `npm audit --audit-level=high`. Интеграционный тест при отсутствии БД явно помечен как пропущенный.
