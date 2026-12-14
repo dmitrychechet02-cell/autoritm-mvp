@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { createApp } from '../server/app.js';
+
+const pool = { query: async () => ({ rows: [] }) };
+const app = createApp({ pool, jwtSecret: 'test-secret-that-is-long-enough-for-jwt', corsOrigin: 'http://localhost:3000' });
+const server = app.listen(0);
+const url = `http://127.0.0.1:${server.address().port}`;
+after(() => new Promise(resolve => server.close(resolve)));
+
+test('health и ограниченный список статических файлов', async () => {
+  assert.equal((await fetch(`${url}/api/health`)).status, 200);
+  assert.equal((await fetch(`${url}/`)).status, 200);
+  for (const path of ['/server/app.js', '/package.json', '/db/init/001_schema.sql', '/.env']) {
+    assert.equal((await fetch(`${url}${path}`)).status, 404, path);
+  }
+});
+
+test('ошибки JSON, авторизации и заголовки безопасности', async () => {
+  const invalid = await fetch(`${url}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' });
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.headers.get('x-content-type-options'), 'nosniff');
+  const large = await fetch(`${url}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ padding: 'x'.repeat(33000) }) });
+  assert.equal(large.status, 413);
+  assert.equal((await fetch(`${url}/api/dashboard`)).status, 401);
+});
+
+test('ограничение попыток входа', async () => {
+  let response;
+  for (let i = 0; i < 21; i++) response = await fetch(`${url}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(response.status, 429);
+});
