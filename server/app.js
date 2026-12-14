@@ -15,8 +15,7 @@ const expenseColumns = 'id, car_id AS "carId", task_id AS "taskId", title, amoun
 
 const asyncRoute = handler => (request, response, next) => Promise.resolve(handler(request, response, next)).catch(next);
 
-export function createApp({ pool, jwtSecret, corsOrigin }) {
-  const app = express();
+export function createApp({ pool, jwtSecret, corsOrigin, app = express() }) {
   app.disable('x-powered-by');
   app.use((_request, response, next) => {
     response.set({
