@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+.vercel
+.planning
+graft
+node_modules
+playwright-report
+test-results
+coverage
+npm-debug.log*
